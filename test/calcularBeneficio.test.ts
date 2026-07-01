@@ -11,6 +11,8 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
     test('debe retornar NINGUNO para grado 0%', () => {
       const resultado = calcularBeneficio(1000000, 0);
       
+      console.log('Sin Indemnización - Resultado para grado 0%:', resultado);
+
       expect(resultado.tipoBeneficio).toBe('NINGUNO');
       expect(resultado.montoExacto).toBe(0);
       expect(resultado.montoAaPagar).toBe(0);
@@ -34,6 +36,8 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
     test('debe calcular indemnización para grado 15% (factor 1.5)', () => {
       const resultado = calcularBeneficio(1000000, 15);
       
+      console.log('Con Indemnización - Resultado para grado 15%:', resultado);
+
       expect(resultado.tipoBeneficio).toBe('INDEMNIZACION');
       expect(resultado.montoExacto).toBe(1500000);
       expect(resultado.montoAaPagar).toBe(1500000);
@@ -103,6 +107,8 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
       const sbm = 1000000;
       const resultado = calcularBeneficio(sbm, 40);
       
+      console.log('Pensión Parcial - Resultado para grado 40%:', resultado);
+
       expect(resultado.tipoBeneficio).toBe('PENSION_PARCIAL');
       expect(resultado.montoExacto).toBe(300000);
       expect(resultado.montoAaPagar).toBe(300000);
@@ -146,6 +152,8 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
       const sbm = 1000000;
       const resultado = calcularBeneficio(sbm, 70);
       
+      console.log('Pensión Total - Resultado para grado 70%:', resultado);
+
       expect(resultado.tipoBeneficio).toBe('PENSION_TOTAL');
       expect(resultado.montoExacto).toBe(700000);
       expect(resultado.montoAaPagar).toBe(700000);
@@ -187,6 +195,8 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
       const sbm = 1000000;
       const resultado = calcularBeneficio(sbm, 70, { granInvalidez: true });
       
+      console.log('Pensión Total con Gran Invalidez - Resultado:', resultado);
+
       const base = sbm * 0.70;      // 700.000
       const suplemento = sbm * 0.30; // 300.000
       const total = base + suplemento; // 1.000.000
@@ -242,6 +252,8 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
         medioPago: 'TRANSFERENCIA_ELECTRONICA',
       });
       
+      console.log('TRANSFERENCIA_ELECTRONICA - Resultado:', resultado);
+
       expect(resultado.montoExacto).toBe(resultado.montoAaPagar);
     });
 
@@ -262,22 +274,29 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
     });
 
     test('EFECTIVO: debe aplicar redondeo automático (último dígito 1-5 → PISO)', () => {
-      const sbm = 1000000.01; // Genera último dígito que requiera redondeo
+      const sbm = 1000000.10; // Genera último dígito 3: 1000000.10 × 0.30 = 300000.03
       const resultado = calcularBeneficio(sbm, 40, {
         medioPago: 'EFECTIVO',
       });
       
-      // El monto a pagar debe tener redondeo aplicado
-      expect(resultado.detalleCalculo?.ultimoDigito).toBeDefined();
+      console.log('EFECTIVO - Resultado para grado 40% con redondeo PISO:', resultado);
+
+      // Verificar que se aplicó redondeo PISO
+      expect(resultado.detalleCalculo?.ultimoDigito).toBe(3);
+      expect(resultado.montoAaPagar).toBe(300000);
     });
 
     test('EFECTIVO: debe aplicar redondeo automático (último dígito 6-9 → TECHO)', () => {
-      const sbm = 1000000.99; // Genera último dígito 6-9
+      const sbm = 1000000.90; // Genera último dígito 7: 1000000.90 × 0.30 = 300000.27
       const resultado = calcularBeneficio(sbm, 40, {
         medioPago: 'EFECTIVO',
       });
       
-      expect(resultado.detalleCalculo?.ultimoDigito).toBeDefined();
+      console.log('EFECTIVO - Resultado para grado 40% con redondeo TECHO:', resultado);
+
+      // Verificar que se aplicó redondeo TECHO
+      expect(resultado.detalleCalculo?.ultimoDigito).toBe(7);
+      expect(resultado.montoAaPagar).toBe(300000.3);
     });
 
     test('debe registrar último dígito para auditoría', () => {
@@ -356,7 +375,7 @@ describe('Cálculo de Beneficios por Incapacidad Permanente - Ley N°16.744', ()
       const resultado = calcularBeneficio(sbm, 70);
       
       expect(resultado.tipoBeneficio).toBe('PENSION_TOTAL');
-      expect(resultado.montoExacto).toBe(sbm * 0.70);
+      expect(resultado.montoExacto).toBeCloseTo(sbm * 0.70, 2);
     });
 
     test('debe lanzar error si medio de pago es inválido', () => {

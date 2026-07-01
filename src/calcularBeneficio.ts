@@ -481,8 +481,8 @@ export function calcularBeneficio(
 
   return {
     tipoBeneficio,
-    montoExacto,
-    montoAaPagar: montoRedondeado,
+    montoExacto: Math.round(montoExacto * 100) / 100,
+    montoAaPagar: Math.round(montoRedondeado * 100) / 100,
     periodicidad,
     medioPago: opcionesValidadas.medioPago,
     detalleCalculo,
