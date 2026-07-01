@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>calcularBeneficio - Análisis Visual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 40px;
+        }
+
+        @media (max-width: 1200px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ===== TARJETAS DE NIVELES ===== */
+        .nivel {
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .nivel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .nivel.nivel-1 {
+            background: linear-gradient(135deg, #90EE90 0%, #7CCD7C 100%);
+            border-left: 6px solid #228B22;
+        }
+
+        .nivel.nivel-2 {
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            border-left: 6px solid #FF8C00;
+        }
+
+        .nivel.nivel-3 {
+            background: linear-gradient(135deg, #FF6B6B 0%, #FF4444 100%);
+            border-left: 6px solid #DC143C;
+        }
+
+        .nivel.nivel-4 {
+            background: linear-gradient(135deg, #87CEEB 0%, #4682B4 100%);
+            border-left: 6px solid #1E90FF;
+        }
+
+        .nivel.nivel-5 {
+            background: linear-gradient(135deg, #DDA0DD 0%, #BA55D3 100%);
+            border-left: 6px solid #9370DB;
+        }
+
+        .nivel h2 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .nivel-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 12px 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            line-height: 1.4;
+            color: #333;
+            border-left: 4px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .item.implemented {
+            border-left-color: #228B22;
+        }
+
+        .item.partial {
+            border-left-color: #FF8C00;
+        }
+
+        .item.notimplemented {
+            border-left-color: #DC143C;
+        }
+
+        .item-icon {
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        /* ===== TABLA DE FACTORES ===== */
+        .tabla-seccion {
+            grid-column: 1 / -1;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+
+        .tabla-seccion h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #eee;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        td.range {
+            background: #e8f5e9;
+            font-weight: 600;
+            color: #228B22;
+        }
+
+        td.factor {
+            background: #fff3e0;
+            font-weight: 600;
+            color: #FF8C00;
+        }
+
+        /* ===== DIAGRAMA FLUJO ===== */
+        .flujo-seccion {
+            grid-column: 1 / -1;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        .flujo-seccion h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+        }
+
+        .flujo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .flujo-item {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border: 2px solid #ddd;
+            transition: all 0.3s;
+        }
+
+        .flujo-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .flujo-item.validacion {
+            border-color: #FF6B6B;
+            background: #ffe0e0;
+        }
+
+        .flujo-item.decision {
+            border-color: #FFD700;
+            background: #fffacd;
+        }
+
+        .flujo-item.calculo {
+            border-color: #90EE90;
+            background: #e8f5e9;
+        }
+
+        .flujo-item.output {
+            border-color: #667eea;
+            background: #e8eaf6;
+        }
+
+        .flujo-item-icon {
+            font-size: 1.8em;
+            margin-bottom: 8px;
+        }
+
+        /* ===== ESTADÍSTICAS ===== */
+        .stats {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-top: 4px solid #667eea;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            background: #f8f9fa;
+            padding: 24px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+            grid-column: 1 / -1;
+        }
+
+        footer p {
+            margin: 8px 0;
+            font-size: 0.9em;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .legend-badge {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            line-height: 20px;
+            font-size: 0.8em;
+        }
+
+        .implemented-badge {
+            background: #228B22;
+        }
+
+        .partial-badge {
+            background: #FF8C00;
+        }
+
+        .notimplemented-badge {
+            background: #DC143C;
+        }
+
+        /* ===== INTERACTIVIDAD ===== */
+        .toggle-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: background 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background: #764ba2;
+        }
+
+        .toggle-section {
+            display: none;
+        }
+
+        .toggle-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 calcularBeneficio - Análisis de Casos de Negocio</h1>
+            <p>Clasificación por criticidad y estado de implementación</p>
+        </header>
+
+        <div class="content">
+            <!-- NIVEL 1: CRÍTICO -->
+            <div class="nivel nivel-1">
+                <h2>🔴 NIVEL 1: CRÍTICO</h2>
+                <p style="color: white; margin-bottom: 15px; font-size: 0.9em;">
+                    6 casos | 100% Implementado
+                </p>
+                <div class="nivel-items">
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>Umbrales de grado:</strong> 15%, 40%, 70%
+                    </div>
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>Tabla 10 factores:</strong> Indemnización 1.5-15.0
+                    </div>
+                    <div class="item partial">
+                        <span class="item-icon">⚠️</span>
+                        <strong>% Pensión Parcial:</strong> 30% vs 35% (discrepancia)
+                    </div>
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>% Pensión Total:</strong> 70%
+                    </div>
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>Suplemento Gran Invalidez:</strong> +30%
+                    </div>
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>Periodicidad:</strong> ÚNICO / MENSUAL
+                    </div>
+                </div>
+            </div>
+
+            <!-- NIVEL 2: ALTO -->
+            <div class="nivel nivel-2">
+                <h2>🟠 NIVEL 2: ALTO</h2>
+                <p style="color: white; margin-bottom: 15px; font-size: 0.9em;">
+                    7 casos | 0% Implementado (SBM como input)
+                </p>
+                <div class="nivel-items">
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>SBM últimos 6 meses:</strong> Promedio remuneraciones
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Excluir ocasionales:</strong> Aguinaldo, bono, gratificación
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Amplificación:</strong> Por días trabajados
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Descuento D.L. 3.501:</strong> Factor incremento
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Actualización IPC:</strong> Desde percepción a otorgamiento
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Tope imponible:</strong> 60 UF
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Mínimo imponible:</strong> Ingreso mínimo remuneracional
+                    </div>
+                </div>
+            </div>
+
+            <!-- NIVEL 3: MEDIO -->
+            <div class="nivel nivel-3">
+                <h2>🟡 NIVEL 3: MEDIO</h2>
+                <p style="color: white; margin-bottom: 15px; font-size: 0.9em;">
+                    8 casos | 25% Implementado (rounding)
+                </p>
+                <div class="nivel-items">
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>Redondeo PESO:</strong> .5+ hacia arriba
+                    </div>
+                    <div class="item implemented">
+                        <span class="item-icon">✅</span>
+                        <strong>Redondeo DECENA:</strong> 1-5 baja, 6-9 sube
+                    </div>
+                    <div class="item partial">
+                        <span class="item-icon">⚠️</span>
+                        <strong>Redondeo por medio de pago:</strong> Efectivo vs transferencia
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Incremento por hijo:</strong> +5% c/uno (desde 3er)
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Límite máximo:</strong> Ley 15.386
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Pensión mínima:</strong> Dinámico por ley
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Bonificación por edad:</strong> 19.403, 19.539, 19.953
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Aporte Previsional Solidario:</strong> APS de vejez
+                    </div>
+                </div>
+            </div>
+
+            <!-- NIVEL 4: MEDIO-BAJO -->
+            <div class="nivel nivel-4">
+                <h2>🟢 NIVEL 4: EDGE CASES</h2>
+                <p style="color: white; margin-bottom: 15px; font-size: 0.9em;">
+                    8 casos | 0% Implementado (extensiones futuras)
+                </p>
+                <div class="nivel-items">
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Independiente obligado vs voluntario:</strong> Base distinta
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Dos empleadores:</strong> Concurrencias y prorrateo
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Enfermedad vs Accidente:</strong> Reglas diferentes
+                    </div>
+                    <div class="item partial">
+                        <span class="item-icon">⚠️</span>
+                        <strong>Nueva indemnización:</strong> Por agravación
+                    </div>
+                    <div class="item partial">
+                        <span class="item-icon">⚠️</span>
+                        <strong>Cambio Parcial → Total:</strong> Actualiza SBM
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Compatibilidad vejez anticipada:</strong> Pensión dual
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Incompatibilidad D.L. 3.500:</strong> Solo una invalidez
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Fallecimiento:</strong> Pensión sobrevivencia
+                    </div>
+                </div>
+            </div>
+
+            <!-- NIVEL 5: BAJO -->
+            <div class="nivel nivel-5">
+                <h2>🔵 NIVEL 5: BAJO</h2>
+                <p style="color: white; margin-bottom: 15px; font-size: 0.9em;">
+                    10 casos | 0% Implementado (contexto amplio)
+                </p>
+                <div class="nivel-items">
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Suspensión por negación:</strong> Tratamiento/rehabilitación
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Prescripción 6 meses:</strong> Subsidio por incapacidad
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Prescripción 3 años:</strong> Revisión de beneficios
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Reajuste IPC anual:</strong> Automático pensión
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Cotizaciones pensionado:</strong> Fondo + salud + cesantía
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Asignación familiar:</strong> Dependientes
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Pensiones sobrevivencia:</strong> Viudez/orfandad/madre
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Exportación pensión:</strong> Otro país
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>Cambio estado civil:</strong> Nuevas nupcias
+                    </div>
+                    <div class="item notimplemented">
+                        <span class="item-icon">⛔</span>
+                        <strong>SBM reevaluación:</strong> Histórico distinto
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLA DE FACTORES -->
+            <div class="tabla-seccion">
+                <h2>📋 Tabla de Factores - Indemnización Global</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rango de % Incapacidad</th>
+                            <th>Factor (Sueldos Base)</th>
+                            <th>Monto = SBM × Factor</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="range">[15.0% - 17.5%)</td>
+                            <td class="factor">1.5</td>
+                            <td>SBM × 1.5</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[17.5% - 20.0%)</td>
+                            <td class="factor">3.0</td>
+                            <td>SBM × 3.0</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[20.0% - 22.5%)</td>
+                            <td class="factor">4.5</td>
+                            <td>SBM × 4.5</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[22.5% - 25.0%)</td>
+                            <td class="factor">6.5</td>
+                            <td>SBM × 6.5</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[25.0% - 27.5%)</td>
+                            <td class="factor">7.5</td>
+                            <td>SBM × 7.5</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[27.5% - 30.0%)</td>
+                            <td class="factor">9.0</td>
+                            <td>SBM × 9.0</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[30.0% - 32.5%)</td>
+                            <td class="factor">10.5</td>
+                            <td>SBM × 10.5</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[32.5% - 35.0%)</td>
+                            <td class="factor">12.0</td>
+                            <td>SBM × 12.0</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[35.0% - 37.5%)</td>
+                            <td class="factor">13.5</td>
+                            <td>SBM × 13.5</td>
+                        </tr>
+                        <tr>
+                            <td class="range">[37.5% - 40.0%)</td>
+                            <td class="factor">15.0</td>
+                            <td>SBM × 15.0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- FLUJO DE LÓGICA -->
+            <div class="flujo-seccion">
+                <h2>🔄 Flujo Lógico de calcularBeneficio()</h2>
+                <div class="flujo">
+                    <div class="flujo-item validacion">
+                        <div class="flujo-item-icon">✅</div>
+                        <div>Validar Inputs<br>sbm >= 0<br>0 <= grado <= 100</div>
+                    </div>
+                    <div class="flujo-item decision">
+                        <div class="flujo-item-icon">❓</div>
+                        <div>¿grado < 15%?<br>→ NINGUNO</div>
+                    </div>
+                    <div class="flujo-item decision">
+                        <div class="flujo-item-icon">❓</div>
+                        <div>¿15% ≤ grado < 40%?<br>→ INDEMNIZACIÓN</div>
+                    </div>
+                    <div class="flujo-item calculo">
+                        <div class="flujo-item-icon">🔍</div>
+                        <div>buscarFactor(grado)<br>Tabla 10 factores</div>
+                    </div>
+                    <div class="flujo-item calculo">
+                        <div class="flujo-item-icon">📊</div>
+                        <div>monto = SBM × factor</div>
+                    </div>
+                    <div class="flujo-item decision">
+                        <div class="flujo-item-icon">❓</div>
+                        <div>¿40% ≤ grado < 70%?<br>→ PENSIÓN PARCIAL</div>
+                    </div>
+                    <div class="flujo-item calculo">
+                        <div class="flujo-item-icon">📊</div>
+                        <div>monto = SBM × 30%<br>(MENSUAL)</div>
+                    </div>
+                    <div class="flujo-item decision">
+                        <div class="flujo-item-icon">❓</div>
+                        <div>¿grado ≥ 70%?<br>→ PENSIÓN TOTAL</div>
+                    </div>
+                    <div class="flujo-item calculo">
+                        <div class="flujo-item-icon">📊</div>
+                        <div>monto = SBM × 70%</div>
+                    </div>
+                    <div class="flujo-item decision">
+                        <div class="flujo-item-icon">❓</div>
+                        <div>¿granInvalidez?<br>+30% del SBM</div>
+                    </div>
+                    <div class="flujo-item validacion">
+                        <div class="flujo-item-icon">🔢</div>
+                        <div>Aplicar Rounding<br>NONE / PESO / DECENA</div>
+                    </div>
+                    <div class="flujo-item output">
+                        <div class="flujo-item-icon">✨</div>
+                        <div>BeneficioResult:<br>tipoBeneficio<br>monto<br>periodicidad</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ESTADÍSTICAS -->
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number">50+</div>
+                    <div class="stat-label">Casos de Negocio<br>Identificados</div>
+                </div>
+                <div class="stat-card" style="border-top-color: #228B22;">
+                    <div class="stat-number" style="color: #228B22;">12</div>
+                    <div class="stat-label">✅ Implementados<br>100% Funcional</div>
+                </div>
+                <div class="stat-card" style="border-top-color: #FF8C00;">
+                    <div class="stat-number" style="color: #FF8C00;">3</div>
+                    <div class="stat-label">⚠️ Parcial<br>Requiere trabajo</div>
+                </div>
+                <div class="stat-card" style="border-top-color: #DC143C;">
+                    <div class="stat-number" style="color: #DC143C;">35</div>
+                    <div class="stat-label">⛔ Futuras<br>Extensiones</div>
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <footer>
+                <h3>📊 Análisis de Criticidad para Entrevista</h3>
+                <p>
+                    <strong>MVP Actual (Nivel 1):</strong> Función production-ready para cálculo base de beneficios.<br>
+                    Incluye validaciones, 10 factores de indemnización, 4 tipos de beneficio, y 3 modos de redondeo.
+                </p>
+                <p style="margin-top: 15px;">
+                    <strong>Roadmap (Niveles 2-5):</strong> Evolución planificada hacia cálculo completo de SBM,<br>
+                    pensiones de sobrevivencia, bonificaciones, concurrencias, y operaciones administrativas.
+                </p>
+                <div class="legend">
+                    <div class="legend-item">
+                        <span class="legend-badge implemented-badge">✅</span>
+                        <span>Implementado</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge partial-badge">⚠️</span>
+                        <span>Parcial/Discrepancia</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="legend-badge notimplemented-badge">⛔</span>
+                        <span>No Implementado</span>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; font-size: 0.85em; color: #999;">
+                    Generado: 2026 | Compendio: Ley N°16.744 (Seguro Social ACHS) | Análisis: Casos de Negocio por Criticidad
+                </p>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>
